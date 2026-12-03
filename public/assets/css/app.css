@@ -1,0 +1,121 @@
+:root {
+    --petroleum: #12645c;
+    --petroleum-dark: #0c514b;
+    --ink: #1d2b2a;
+    --muted: #71817e;
+    --surface: #ffffff;
+    --canvas: #f5f8f7;
+    --line: #e4ece9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--canvas);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    width: 238px;
+    padding: 28px 18px 20px;
+    background: #fff;
+    border-right: 1px solid var(--line);
+}
+.brand {
+    display: inline-block;
+    margin: 0 12px 36px;
+    color: var(--petroleum-dark);
+    font-size: 1.35rem;
+    font-weight: 750;
+    letter-spacing: -.04em;
+    text-decoration: none;
+}
+.sidebar .nav { gap: 5px; }
+.sidebar .nav-link {
+    padding: 11px 13px;
+    color: #53625f;
+    border-radius: 9px;
+    font-size: .94rem;
+}
+.sidebar .nav-link:hover, .sidebar .nav-link.active {
+    color: var(--petroleum-dark);
+    background: #eaf5f2;
+    font-weight: 650;
+}
+.logout-form { margin-top: auto; }
+.main-content { width: calc(100% - 238px); margin-left: 238px; padding: 0 42px 52px; }
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    font-size: .87rem;
+}
+.status-pill {
+    padding: 6px 10px;
+    color: var(--petroleum-dark);
+    background: #eaf5f2;
+    border-radius: 99px;
+    font-size: .75rem;
+}
+.page-intro { margin: 34px 0 24px; }
+.page-intro h1, .auth-card h1 { margin: 0 0 8px; font-size: 1.8rem; font-weight: 700; letter-spacing: -.04em; }
+.page-intro p { margin-bottom: 0; }
+.eyebrow { margin-bottom: 8px !important; color: var(--petroleum); font-size: .72rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+.page-intro-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.btn-primary { background: var(--petroleum); border-color: var(--petroleum); }
+.btn-primary:hover, .btn-primary:focus { background: var(--petroleum-dark); border-color: var(--petroleum-dark); }
+.summary-card, .table-card, .form-card, .auth-card {
+    display: block;
+    padding: 22px;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    box-shadow: 0 4px 18px rgba(27, 71, 64, .035);
+}
+.summary-card { text-decoration: none; }
+.summary-card:hover { border-color: #b5d5cd; }
+.summary-card strong, .summary-card span { display: block; }
+.summary-card strong { margin: 8px 0; color: var(--petroleum-dark); font-size: 2rem; }
+.summary-card span:last-child { color: var(--muted); font-size: .88rem; }
+.summary-label { color: var(--muted); font-size: .88rem; }
+.table-card { padding: 8px 18px; }
+.table { margin: 0; }
+.table > :not(caption) > * > * { padding: 14px 10px; border-bottom-color: var(--line); }
+.table thead th { color: var(--muted); font-size: .73rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.table tbody tr:last-child > * { border-bottom: 0; }
+.table td { font-size: .9rem; }
+.action-cell { min-width: 180px; }
+.empty-state { padding: 36px !important; color: var(--muted); text-align: center; }
+.form-card { max-width: 900px; }
+.form-label { color: #3a4a47; font-size: .86rem; font-weight: 600; }
+.form-control, .form-select { padding: 10px 12px; border-color: #d7e2de; }
+.form-control:focus, .form-select:focus { border-color: #79b4a7; box-shadow: 0 0 0 .2rem rgba(18, 100, 92, .12); }
+.form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.auth-shell { display: grid; min-height: 100vh; align-content: center; justify-items: center; padding: 30px 18px; }
+.auth-brand { margin: 0 0 22px; }
+.auth-card { width: min(100%, 430px); padding: 30px; }
+.auth-card .btn { padding: 10px 14px; }
+
+@media (max-width: 760px) {
+    .sidebar { position: static; width: auto; min-height: 0; padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .app-shell { display: block; }
+    .sidebar .brand { margin: 4px 8px 14px; }
+    .sidebar .nav { flex-direction: row !important; }
+    .sidebar .nav-link { padding: 8px; font-size: .82rem; }
+    .logout-form { margin-top: 12px; }
+    .main-content { width: 100%; margin: 0; padding: 0 16px 32px; }
+    .page-header { height: 58px; }
+    .page-intro-row { align-items: flex-start; flex-direction: column; }
+    .table-card { padding: 4px 10px; }
+}
