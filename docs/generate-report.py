@@ -8,13 +8,15 @@ from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
+from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Image, Paragraph
+from PIL import Image as PillowImage
 import reportlab
 
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "BookManager-Architecture-Deployment.pdf"
-SCREENSHOTS = ROOT / "docs" / "capturas-locales"
+SCREENSHOTS = ROOT / "docs" / "capturas-remotas"
 PAGE_WIDTH, PAGE_HEIGHT = letter
 MARGIN = 42
 
@@ -117,13 +119,21 @@ def draw_table_row(pdf, x, top, widths, cells, header=False):
     return top - row_height
 
 
-def draw_screenshot(pdf, filename, caption, x, top, width, height):
-    image = Image(str(SCREENSHOTS / filename))
-    image_width, image_height = image.imageWidth, image.imageHeight
+def draw_screenshot(pdf, filename, caption, x, top, width, height, crop=None):
+    source = SCREENSHOTS / filename
+    if crop is not None:
+        with PillowImage.open(source) as original:
+            image = original.crop(crop)
+        image_width, image_height = image.size
+        image_source = ImageReader(image)
+    else:
+        image = Image(str(source))
+        image_width, image_height = image.imageWidth, image.imageHeight
+        image_source = str(source)
     scale = min(width / image_width, height / image_height)
     drawn_width, drawn_height = image_width * scale, image_height * scale
     pdf.drawImage(
-        str(SCREENSHOTS / filename),
+        image_source,
         x + (width - drawn_width) / 2,
         top - drawn_height,
         width=drawn_width,
@@ -138,8 +148,8 @@ def draw_screenshot(pdf, filename, caption, x, top, width, height):
 
 def build():
     pdf = canvas.Canvas(str(OUTPUT), pagesize=letter)
-    pdf.setTitle("BookManager: Arquitectura y estado de despliegue")
-    pdf.setAuthor("BookManager")
+    pdf.setTitle("BookManager: Arquitectura y despliegue en alwaysdata")
+    pdf.setAuthor("Julio Rijo")
 
     # Page 1: architecture and scope.
     pdf.setFillColor(DARK)
@@ -147,15 +157,16 @@ def build():
     pdf.drawString(MARGIN, 745, "BookManager")
     pdf.setFillColor(MUTED)
     pdf.setFont("VeraBM", 11)
-    pdf.drawString(MARGIN, 725, "Arquitectura POO, CRUD de librería y estado de entrega")
+    pdf.drawString(MARGIN, 725, "Julio Rijo | Proyecto final PHP + MySQL | 3 de diciembre de 2026")
     pdf.setFillColor(PALE)
     pdf.roundRect(MARGIN, 659, PAGE_WIDTH - 2 * MARGIN, 48, 7, fill=1, stroke=0)
     pdf.setFillColor(TEAL)
     pdf.rect(MARGIN, 659, 4, 48, fill=1, stroke=0)
     paragraph(
         pdf,
-        "<b>Estado:</b> aplicación funcional en local; código publicado en un repositorio "
-        "GitHub dedicado. El despliegue público en InfinityFree sigue pendiente.",
+        '<b>Aplicación publicada:</b> <link href="https://juliorijo.alwaysdata.net/">'
+        "https://juliorijo.alwaysdata.net/</link><br/>"
+        "Hosting alwaysdata; PHP 8.3 y MariaDB 11.8 mediante PDO MySQL.",
         MARGIN + 14,
         694,
         PAGE_WIDTH - 2 * MARGIN - 28,
@@ -229,129 +240,108 @@ def build():
     page_chrome(pdf, 1)
     pdf.showPage()
 
-    # Page 2: real screenshots from the local demo instance.
+    # Page 2: remote application evidence and acceptance results.
     pdf.setFillColor(DARK)
-    pdf.setFont("VeraBMBold", 22)
-    pdf.drawString(MARGIN, 745, "Evidencia de funcionamiento local")
+    pdf.setFont("VeraBMBold", 20)
+    pdf.drawString(MARGIN, 745, "Aplicación publicada y CRUD remoto")
     paragraph(
         pdf,
-        "Capturas del dashboard y de las pantallas CRUD con datos de muestra. "
-        "Estas imágenes documentan la instancia local, no un sitio público.",
+        'Capturas reales de <link href="https://juliorijo.alwaysdata.net/">'
+        "juliorijo.alwaysdata.net</link>, tomadas el 03/12/2026 con autorización del propietario. "
+        "La sesión administrativa se abrió directamente en el sitio publicado.",
         MARGIN,
         725,
         PAGE_WIDTH - 2 * MARGIN,
         SMALL,
     )
     half_width = (PAGE_WIDTH - 2 * MARGIN - 18) / 2
-    image_height = 2.45 * inch
+    image_height = 350
     top1 = 686
-    draw_screenshot(pdf, "inicio.png", "Inicio: resumen de tiendas y títulos.", MARGIN, top1, half_width, image_height)
+    draw_screenshot(pdf, "inicio.png", "Inicio remoto: 7 tiendas y 18 títulos.", MARGIN, top1, half_width, image_height)
     draw_screenshot(
         pdf,
-        "tiendas.png",
-        "Tiendas: listado y acciones CRUD.",
+        "titulos.png",
+        "Catálogo remoto de títulos y publicadores.",
         MARGIN + half_width + 18,
         top1,
         half_width,
         image_height,
     )
-    top2 = 390
-    draw_screenshot(
-        pdf,
-        "titulos.png",
-        "Títulos: catálogo y editorial asociada.",
-        MARGIN,
-        top2,
-        half_width,
-        image_height,
-    )
-    draw_screenshot(
-        pdf,
-        "crear-titulo.png",
-        "Formulario de título con selección de editorial.",
-        MARGIN + half_width + 18,
-        top2,
-        half_width,
-        image_height,
-    )
-    y = section(pdf, "Verificación ejecutada", MARGIN, 78, PAGE_WIDTH - 2 * MARGIN)
+    y = section(pdf, "Prueba de aceptación en producción", MARGIN, 300, PAGE_WIDTH - 2 * MARGIN)
+    widths = [85, 220, PAGE_WIDTH - 2 * MARGIN - 305]
+    for index, row in enumerate([
+        ("Módulo", "Operaciones verificadas", "Resultado"),
+        ("Tiendas", "Alta y lectura de ZQ43; cambio de nombre; baja y comprobación.", "CRUD correcto; quedan 7 tiendas."),
+        ("Títulos", "Alta de ZQ0043; cambio de título, precio 12.50 a 19.95 y editorial 0736 a 0877; baja.", "CRUD correcto; quedan 18 títulos."),
+    ]):
+        y = draw_table_row(pdf, MARGIN, y, widths, row, index == 0)
     paragraph(
         pdf,
-        "Pruebas unitarias e integración MySQL, prueba del flujo de navegador a tamaño móvil "
-        "para confirmar el cierre de sesión y revisión de sintaxis PHP. El entorno de "
-        "captura utiliza la base de datos local desechable del proyecto.",
+        "Las operaciones se ejecutaron desde los formularios HTTPS con registros temporales, "
+        "eliminados al terminar. No se modificaron las semillas. La base conserva 3 publicadores, "
+        "7 tiendas, 18 títulos y 1 administrador. La configuración inicial quedó cerrada. "
+        "Las capturas adicionales y el detalle de la prueba están en el repositorio.",
         MARGIN,
-        y,
+        y - 12,
         PAGE_WIDTH - 2 * MARGIN,
         SMALL,
     )
     page_chrome(pdf, 2)
     pdf.showPage()
 
-    # Page 3: repository and truthful deployment status.
+    # Page 3: genuine hosting and database panel screenshots.
     pdf.setFillColor(DARK)
     pdf.setFont("VeraBMBold", 22)
-    pdf.drawString(MARGIN, 745, "Publicación y entregables")
+    pdf.drawString(MARGIN, 745, "Hosting y base de datos remota")
     paragraph(
         pdf,
-        "Registro de lo publicado y de los pasos que todavía requieren el acceso del propietario.",
+        "Se utilizó alwaysdata como hosting similar al permitido en la consigna. "
+        "Las capturas no muestran contraseñas ni secretos de configuración.",
         MARGIN,
         725,
         PAGE_WIDTH - 2 * MARGIN,
         SMALL,
     )
-    y = section(pdf, "Repositorio independiente", MARGIN, 690, PAGE_WIDTH - 2 * MARGIN)
-    y = paragraph(
-        pdf,
-        'Código fuente y capturas locales: <link href="https://github.com/juliorijo/bookmanager">'
-        "github.com/juliorijo/bookmanager</link>. Es un repositorio privado; concede acceso "
-        "al instructor o cambia su visibilidad si la entrega debe ser pública.",
-        MARGIN,
-        y,
-        PAGE_WIDTH - 2 * MARGIN,
-    )
-    y = section(pdf, "Estado de InfinityFree: pendiente", MARGIN, y - 12, PAGE_WIDTH - 2 * MARGIN)
-
-    rows = [
-        ("Requisito", "Estado"),
-        (
-            "Cuenta de hosting y base remota",
-            "Pendiente: requiere que el propietario inicie sesión y autorice la configuración.",
-        ),
-        (
-            "Importación SQL y subida de archivos",
-            "Pendiente hasta obtener el host, la base y acceso al panel.",
-        ),
-        ("URL pública y prueba de CRUD remoto", "No disponible todavía; no se ha desplegado."),
-        ("Capturas del panel de InfinityFree", "Pendientes; no hay acceso autorizado al panel."),
-        (
-            "PDF final con URL y capturas remotas",
-            "Actualizar este documento al completar y verificar el despliegue.",
-        ),
-    ]
-    widths = [2.4 * inch, PAGE_WIDTH - 2 * MARGIN - 2.4 * inch]
-    for index, row in enumerate(rows):
-        y = draw_table_row(pdf, MARGIN, y, widths, row, index == 0)
-
-    y -= 18
-    y = paragraph(
-        pdf,
-        "<b>Demostración local:</b> http://127.0.0.1:8000/ (solo mientras el servidor "
-        "esté activo). No es una URL pública.",
-        MARGIN,
-        y,
-        PAGE_WIDTH - 2 * MARGIN,
-    )
-    y -= 8
     paragraph(
         pdf,
-        "Para terminar la entrega, el propietario debe habilitar acceso al panel, crear la "
-        "base de datos de InfinityFree, cargar la importación y los archivos, confirmar la "
-        "URL HTTPS y probar altas, ediciones y eliminaciones. No se incluyen credenciales "
-        "en el repositorio ni en este documento.",
+        'Código fuente, README y evidencias: <link href="https://github.com/juliorijo/bookmanager">'
+        "https://github.com/juliorijo/bookmanager</link>.",
         MARGIN,
-        y,
+        690,
         PAGE_WIDTH - 2 * MARGIN,
+    )
+    draw_screenshot(
+        pdf, "alwaysdata-sitio.png",
+        "Panel alwaysdata: sitio juliorijo.alwaysdata.net de tipo PHP.",
+        MARGIN, 655, PAGE_WIDTH - 2 * MARGIN, 200,
+        crop=(0, 435, 985, 1030),
+    )
+    draw_screenshot(
+        pdf, "phpmyadmin-tablas.png",
+        "phpMyAdmin remoto: cuatro tablas; 1 administrador, 3 publicadores, 7 tiendas y 18 títulos.",
+        MARGIN, 420, PAGE_WIDTH - 2 * MARGIN, 245,
+        crop=(0, 0, 1005, 470),
+    )
+    paragraph(
+        pdf,
+        "<b>Despliegue:</b> archivos enviados por FTP con TLS; raíz web limitada a "
+        "bookmanager-alwaysdata/public. Credenciales suministradas mediante variables de entorno; "
+        "errores detallados desactivados y registro de errores habilitado. El propietario retiró "
+        "el secreto inicial tras crear el administrador.",
+        MARGIN,
+        135,
+        PAGE_WIDTH - 2 * MARGIN,
+        SMALL,
+    )
+    paragraph(
+        pdf,
+        "Capturas recortadas únicamente para enfocar los paneles; originales disponibles en "
+        "docs/capturas-remotas/. El acceso de evaluación a la aplicación se comparte por canal "
+        "privado, nunca mediante credenciales de hosting o MySQL.",
+        MARGIN,
+        75,
+        PAGE_WIDTH - 2 * MARGIN,
+        SMALL,
     )
     page_chrome(pdf, 3)
     pdf.save()

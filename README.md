@@ -2,6 +2,14 @@
 
 BookManager is a standalone PHP/MySQL project. This repository contains the application at its root, separate from the classroom exercises repository.
 
+**Live application:** https://juliorijo.alwaysdata.net/
+
+**Source repository:** https://github.com/juliorijo/bookmanager
+
+**Final report (3 pages):** [Architecture and deployment PDF](docs/BookManager-Architecture-Deployment.pdf)
+
+The application requires the BookManager administrator account created during initial setup. Hosting, FTP and MySQL credentials are not application login credentials. Share application access with the instructor privately; never publish passwords in this repository or the report.
+
 ## Database setup
 
 Create a **new, empty database** for BookManager, then import `database/import.sql` into that database. The scoped import creates only `publicadores`, `tiendas`, `titulos`, and the application-owned `bookmanager_admins`; it does not create a database, drop tables, or alter an existing table. It includes the source dump's three publishers, seven stores, and eighteen titles. Do not import the full source dump into a shared or production database: it contains unrelated library tables and sample data.
@@ -84,10 +92,28 @@ The HTTP request-flow test starts a loopback PHP server and writes only to the `
 
 For the mobile logout browser check, run the app with a disposable demo database and administrator, then set `BOOKMANAGER_BROWSER_URL`, `BOOKMANAGER_BROWSER_USER`, and `BOOKMANAGER_BROWSER_PASSWORD` to that local instance. Run `python tests/Browser/mobile_logout.py` from the repository root. The check requires Python Playwright and Google Chrome and signs out its own browser session.
 
-The images in `docs/capturas-locales/` show the application running locally with its supplied sample data; they are not evidence of remote deployment.
+The images in `docs/capturas-locales/` show the original local demonstration. The images in [`docs/capturas-remotas/`](docs/capturas-remotas/) were captured from the live alwaysdata application, the hosting panel and phpMyAdmin on December 3, 2026, with the owner's permission. They contain no passwords or setup secrets.
 
-To regenerate the three-page architecture and deployment status report, install Python's `reportlab` package and run `python docs/generate-report.py`. The report intentionally marks InfinityFree publication and its panel screenshots as pending until they can be verified.
+To regenerate the three-page architecture and deployment report, install Python's `reportlab` and `Pillow` packages and run `python docs/generate-report.py`. The report uses the saved remote screenshots, not mockups. Some images are cropped only to focus on the relevant panel area; the original captures remain in `docs/capturas-remotas/`.
 
 ## Hosting status
 
-The source is published in the dedicated GitHub repository at https://github.com/juliorijo/bookmanager. No InfinityFree deployment has been performed. A real public app URL and hosting-panel screenshots remain manual deliverables that require the hosting account, credentials, and approval from its owner. Do not describe the application as deployed until those steps have actually been completed and verified.
+BookManager is deployed at **https://juliorijo.alwaysdata.net/** using **alwaysdata**, an alternative permitted by the assignment's "InfinityFree or similar" requirement. InfinityFree was not used for the final deployment.
+
+- Runtime: PHP 8.3 with PDO MySQL; the provider runs MariaDB 11.8.
+- Site document root: `/home/juliorijo/bookmanager-alwaysdata/public`. Application classes and configuration are outside the public directory.
+- Database: the scoped import created the original business tables with 3 publishers, 7 stores and 18 titles, plus the app-owned administrator table.
+- Connection: the site's **Environment variables** supply the database settings. A dedicated MySQL user is restricted to the BookManager database. No production password is stored in this repository.
+- Production PHP settings: `display_errors = Off` and `log_errors = On`.
+- The owner created the first administrator, signed in successfully and removed `BOOKMANAGER_SETUP_TOKEN`. The initial setup page is closed after account creation.
+
+### Remote CRUD acceptance check — December 3, 2026
+
+The following checks ran through the authenticated application's real HTTPS forms, against the remote database:
+
+| Module | Create and read | Update and read | Delete and verify |
+| --- | --- | --- | --- |
+| Stores | Created temporary store `ZQ43`; confirmed it in the list. | Changed its name to `Prueba CRUD editada`; confirmed persistence. | Deleted only `ZQ43`; original 7 stores remain. |
+| Titles | Created temporary title `ZQ0043` with publisher `0736` and price `12.50`; confirmed it in the list. | Changed its name, price to `19.95` and publisher to `0877`; confirmed persistence. | Deleted only `ZQ0043`; original 18 titles remain. |
+
+The dashboard and both catalog pages loaded successfully after these checks. phpMyAdmin confirmed 3 publishers, 7 stores, 18 titles and 1 administrator. These are manual remote acceptance checks, not a claim that the automated test suite was rerun on production. Never point the automated integration suite at this live database.
